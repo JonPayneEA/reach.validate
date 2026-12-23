@@ -1,0 +1,21 @@
+Package: reach.validate
+Title: Validation of Hydrological Models Against Observations
+Version: 0.0.0.9000
+Authors@R: person("Forecasting and Warning Team",
+    email = "forecasting@environment-agency.gov.uk",
+    role = c("aut", "cre", "cph"))
+Description: Measures how well simulated and corrected river flow match what
+    was observed. Part of the reach.* family. It validates models only: quality
+    control of gauge data belongs to reach.io. The package is a skeleton and
+    holds no scores yet.
+License: GPL-3
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+Depends:
+    R (>= 4.1.0)
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+URL: https://github.com/JonPayneEA/reach.validate
+BugReports: https://github.com/JonPayneEA/reach.validate/issues
