@@ -29,4 +29,4 @@ remotes::install_github("JonPayneEA/reach.validate")
 
 ## Licence
 
-GPL 3.
+MIT.
