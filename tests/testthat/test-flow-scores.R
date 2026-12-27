@@ -11,10 +11,22 @@ test_that("nse() by hand", {
   expect_true(is.na(nse(c(2, 2), c(1, 3))))
 })
 
-test_that("kge() uses the ratio of the coefficients of variation", {
-  # Doubled flow: r = 1, means' ratio 2, coefficients of variation equal. 1 - sqrt(1) = 0.
-  # With the ratio of standard deviations, also 2, it would be 1 - sqrt(2).
-  expect_equal(kge(c(1, 2, 3), c(2, 4, 6)), 0)
+test_that("kge() is the 2009 form unless the 2012 one is asked for", {
+  # Doubled flow: r = 1, and the means and the standard deviations are both in the ratio 2.
+  expect_equal(kge(c(1, 2, 3), c(2, 4, 6)), 1 - sqrt(2))
+  expect_equal(gof_metrics(c(1, 2, 3), c(2, 4, 6))[["kge"]], 1 - sqrt(2))
+  # The coefficients of variation are equal, so only the means are wrong: 1 - sqrt(1).
+  expect_equal(kge(c(1, 2, 3), c(2, 4, 6), form = "2012"), 0)
+  # One more throughout: the spread is right and the means are 3 to 2. 1 - 0.5.
+  expect_equal(kge(c(1, 2, 3), c(2, 3, 4)), 0.5)
+  # Coefficients of variation 1/3 and 1/2: 1 - sqrt(1/4 + 1/9).
+  expect_equal(kge(c(1, 2, 3), c(2, 3, 4), form = "2012"), 1 - sqrt(1 / 4 + 1 / 9))
+  expect_error(kge(1:3, 1:3, form = "2010"), "should be one of")
+})
+
+test_that("kge() is missing, without a warning, where it is not defined", {
+  expect_silent(flat <- kge(c(1, 2, 3), c(2, 2, 2)))
+  expect_true(is.na(flat))
   expect_true(is.na(kge(c(2, 2), c(1, 3))))
   expect_true(is.na(kge(c(-1, 1), c(1, 3))))
 })
