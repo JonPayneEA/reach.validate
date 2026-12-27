@@ -6,7 +6,15 @@ reach.validate will compare simulated and corrected river flow with observed flo
 the reach.* family of R packages, which [`flode`](https://github.com/JonPayneEA/flode) brings
 together.
 
-**Status:** a skeleton. It has no scores or other user functions yet.
+## Scores
+
+| Question | Functions |
+|---|---|
+| How close is the simulated flow? | `nse()`, `kge()`, `pbias()`, `gof_metrics()` |
+| How many alarms were false? | `far()` |
+| Is an ensemble accurate, honest and wide enough? | `ensemble_scores()`, `crps_ensemble()`, `brier_score()` |
+
+Observed flow comes first in `nse()`, `kge()`, `pbias()` and `far()`. In the ensemble scores it comes second.
 
 ## Scope
 
@@ -17,8 +25,8 @@ together.
 | Running and calibrating the PDM | [`reach.hydro`](https://github.com/JonPayneEA/reach.hydro) |
 | Correcting forecasts | [`reach.postproc`](https://github.com/JonPayneEA/reach.postproc) |
 
-`reach.hydro` already scores its calibrations. Which package owns those scores is to be settled
-before any are written here, so the same score is never defined twice.
+The objectives `reach.hydro` calibrates to, and the scorecard and flood tables of its reports, stay
+there: they are part of calibrating the model.
 
 ## Installation
 
