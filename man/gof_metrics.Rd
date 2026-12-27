@@ -14,7 +14,7 @@ gof_metrics(obs, sim, warmup = 0L)
 \item{warmup}{How many steps to leave out at the start.}
 }
 \value{
-\code{nse}, \code{kge} and \code{pbias}, as a named vector.
+\code{nse}, \code{kge} (the 2009 form) and \code{pbias}, as a named vector.
 }
 \description{
 Efficiency and bias together

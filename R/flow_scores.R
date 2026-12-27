@@ -44,30 +44,40 @@ nse <- function(obs, sim) {
 
 #' Kling-Gupta efficiency
 #'
-#' `1 - sqrt((r - 1)^2 + (beta - 1)^2 + (gamma - 1)^2)`, from the correlation `r`, the ratio of
-#' the means `beta` and the ratio of the coefficients of variation `gamma`. 1 is a perfect fit.
-#' This is the 2012 form. The 2009 form of Gupta and others uses the ratio of the standard
-#' deviations in place of `gamma`, and the two differ wherever the mean flow is biased.
+#' `1 - sqrt((r - 1)^2 + (alpha - 1)^2 + (beta - 1)^2)`, from the correlation `r`, the ratio of
+#' the standard deviations `alpha` and the ratio of the means `beta`. 1 is a perfect fit. This is
+#' the 2009 form, which `reach.hydro` calibrates and scores with.
+#'
+#' The 2012 form uses the ratio of the coefficients of variation in place of `alpha`. The two
+#' differ wherever the mean flow is biased, so say which one a figure is when you quote it.
 #'
 #' @inheritParams nse
-#' @return One number, or `NA` where the observed mean or variation is zero.
+#' @param form `"2009"` for Gupta and others, or `"2012"` for Kling and others.
+#' @return One number, or `NA` where the observed mean is zero or either flow never varies.
 #' @references Gupta, Kling, Yilmaz and Martinez (2009), J. Hydrol. 377(1-2), 80-91. Kling,
 #'   Fuchs and Paulin (2012), J. Hydrol. 424-425, 264-277.
 #' @examples
-#' kge(obs = c(1, 2, 3), sim = c(2, 4, 6))  # 0: only the mean is wrong, by a factor of 2
+#' kge(obs = c(1, 2, 3), sim = c(2, 4, 6))  # 1 - sqrt(2): mean and spread are both doubled
+#' kge(obs = c(1, 2, 3), sim = c(2, 4, 6), form = "2012")  # 0: only the mean counts as wrong
 #' @seealso [nse()], [pbias()], [gof_metrics()]
 #' @export
-kge <- function(obs, sim) {
+kge <- function(obs, sim, form = c("2009", "2012")) {
+  form <- match.arg(form)
   d <- .score_pairs(obs, sim, "kge")
   mean_obs <- mean(d$obs)
   mean_sim <- mean(d$sim)
   if (mean_obs == 0) return(NA_real_)
-  cv_obs <- stats::sd(d$obs) / mean_obs
-  if (cv_obs == 0) return(NA_real_)
+  sd_obs <- stats::sd(d$obs)
+  sd_sim <- stats::sd(d$sim)
+  if (sd_obs == 0 || sd_sim == 0) return(NA_real_)
   r <- stats::cor(d$obs, d$sim)
   beta <- mean_sim / mean_obs
-  gamma <- (stats::sd(d$sim) / max(mean_sim, 1e-12)) / cv_obs
-  1 - sqrt((r - 1)^2 + (beta - 1)^2 + (gamma - 1)^2)
+  spread <- if (form == "2009") {
+    sd_sim / sd_obs
+  } else {
+    (sd_sim / max(mean_sim, 1e-12)) / (sd_obs / mean_obs)
+  }
+  1 - sqrt((r - 1)^2 + (spread - 1)^2 + (beta - 1)^2)
 }
 
 #' Percent bias
@@ -116,7 +126,7 @@ far <- function(obs_exceed, sim_exceed) {
 #'
 #' @inheritParams nse
 #' @param warmup How many steps to leave out at the start.
-#' @return `nse`, `kge` and `pbias`, as a named vector.
+#' @return `nse`, `kge` (the 2009 form) and `pbias`, as a named vector.
 #' @examples
 #' gof_metrics(obs = c(9, 1, 2, 3), sim = c(0, 1, 2, 4), warmup = 1)
 #' @seealso [nse()], [kge()], [pbias()]

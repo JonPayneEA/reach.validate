@@ -1,3 +1,10 @@
+# reach.validate 0.2.0
+
+- **`kge()` is now the 2009 form**, with the ratio of standard deviations, as `reach.hydro`
+  calibrates and scores with. It was the 2012 form, so its values change wherever the simulated
+  flow is biased, and so do those of `gof_metrics()`. `kge(form = "2012")` gives the old ones.
+- A simulation that never varies gives `NA` without the warning from `cor()`.
+
 # reach.validate 0.1.0
 
 The first scores, moved from `reach.hydro` 0.84.0 with no wrappers left there:

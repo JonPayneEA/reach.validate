@@ -4,24 +4,30 @@
 \alias{kge}
 \title{Kling-Gupta efficiency}
 \usage{
-kge(obs, sim)
+kge(obs, sim, form = c("2009", "2012"))
 }
 \arguments{
 \item{obs}{Observed flow, in any unit.}
 
 \item{sim}{Simulated flow, in the same unit and of the same length.}
+
+\item{form}{\code{"2009"} for Gupta and others, or \code{"2012"} for Kling and others.}
 }
 \value{
-One number, or \code{NA} where the observed mean or variation is zero.
+One number, or \code{NA} where the observed mean is zero or either flow never varies.
 }
 \description{
-\code{1 - sqrt((r - 1)^2 + (beta - 1)^2 + (gamma - 1)^2)}, from the correlation \code{r}, the ratio of
-the means \code{beta} and the ratio of the coefficients of variation \code{gamma}. 1 is a perfect fit.
-This is the 2012 form. The 2009 form of Gupta and others uses the ratio of the standard
-deviations in place of \code{gamma}, and the two differ wherever the mean flow is biased.
+\code{1 - sqrt((r - 1)^2 + (alpha - 1)^2 + (beta - 1)^2)}, from the correlation \code{r}, the ratio of
+the standard deviations \code{alpha} and the ratio of the means \code{beta}. 1 is a perfect fit. This is
+the 2009 form, which \code{reach.hydro} calibrates and scores with.
+}
+\details{
+The 2012 form uses the ratio of the coefficients of variation in place of \code{alpha}. The two
+differ wherever the mean flow is biased, so say which one a figure is when you quote it.
 }
 \examples{
-kge(obs = c(1, 2, 3), sim = c(2, 4, 6))  # 0: only the mean is wrong, by a factor of 2
+kge(obs = c(1, 2, 3), sim = c(2, 4, 6))  # 1 - sqrt(2): mean and spread are both doubled
+kge(obs = c(1, 2, 3), sim = c(2, 4, 6), form = "2012")  # 0: only the mean counts as wrong
 }
 \references{
 Gupta, Kling, Yilmaz and Martinez (2009), J. Hydrol. 377(1-2), 80-91. Kling,
