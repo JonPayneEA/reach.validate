@@ -6,7 +6,7 @@
 \alias{reach.validate-package}
 \title{reach.validate: Validation of Hydrological Models Against Observations}
 \description{
-Measures how well simulated and corrected river flow match what was observed. Part of the reach.* family. It validates models only: quality control of gauge data belongs to reach.io. The package is a skeleton and holds no scores yet.
+Measures how well simulated and corrected river flow match what was observed: efficiency and bias of a simulation, false alarms at a threshold, and the CRPS, Brier score, reliability and spread of ensembles. Part of the reach.* family. It validates models only: quality control of gauge data belongs to reach.io.
 }
 \seealso{
 Useful links:
