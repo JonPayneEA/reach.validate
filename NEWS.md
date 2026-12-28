@@ -1,3 +1,8 @@
+# reach.validate 0.4.0
+
+- `ensemble_scores()` results have an `autoplot()` method. It draws the same three charts as
+  `plot()`, in ggplot2, which is now needed. No score changes.
+
 # reach.validate 0.3.0
 
 - The plots of `ensemble_scores()` are drawn in the `reach.viz` style, which is now needed. No
