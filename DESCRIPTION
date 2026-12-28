@@ -19,7 +19,7 @@ Imports:
     ggplot2 (>= 4.0.0),
     graphics,
     reach.utils (>= 0.8.0),
-    reach.viz (>= 0.3.0),
+    reach.viz (>= 0.4.0),
     stats
 Suggests:
     testthat (>= 3.0.0)
