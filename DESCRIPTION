@@ -1,6 +1,6 @@
 Package: reach.validate
 Title: Validation of Hydrological Models Against Observations
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: person("Forecasting and Warning Team",
     email = "forecasting@environment-agency.gov.uk",
     role = c("aut", "cre", "cph"))
@@ -18,6 +18,7 @@ Depends:
 Imports:
     graphics,
     reach.utils (>= 0.8.0),
+    reach.viz (>= 0.3.0),
     stats
 Suggests:
     testthat (>= 3.0.0)
@@ -25,4 +26,5 @@ Config/testthat/edition: 3
 URL: https://github.com/JonPayneEA/reach.validate
 BugReports: https://github.com/JonPayneEA/reach.validate/issues
 Remotes:
-    JonPayneEA/reach.utils
+    JonPayneEA/reach.utils,
+    JonPayneEA/reach.viz
