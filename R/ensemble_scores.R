@@ -180,7 +180,7 @@ ensemble_scores <- function(ensemble, observed, lead_h = NULL, thresholds = NULL
 }
 
 #' @rdname ensemble_scores
-#' @param x An `ensemble_scores` result.
+#' @param x,object An `ensemble_scores` result, for `plot()` and `autoplot()`.
 #' @param type `"crps"` (CRPS, the mean's error and the spread against lead time), `"rank"`
 #'   (rank histograms) or `"reliability"` (reliability diagram of the first threshold).
 #' @param ... Not used.
@@ -192,6 +192,16 @@ plot.ensemble_scores <- function(x, type = c("crps", "rank", "reliability"), ...
     reliability = .plot_reliability(x)
   )
   invisible(x)
+}
+
+#' @rdname ensemble_scores
+#' @exportS3Method ggplot2::autoplot
+autoplot.ensemble_scores <- function(object, type = c("crps", "rank", "reliability"), ...) {
+  switch(match.arg(type),
+    crps = .gg_crps(object),
+    rank = .gg_ranks(object),
+    reliability = .gg_reliability(object)
+  )
 }
 
 # CRPS, the ensemble mean's RMSE and the spread against lead time.
@@ -214,35 +224,104 @@ plot.ensemble_scores <- function(x, type = c("crps", "rank", "reliability"), ...
 # One panel for each lead: the share of forecasts at each rank, against the flat line of a
 # reliable ensemble. The panels share one scale, so the leads can be compared.
 .plot_ranks <- function(x) {
-  ranks <- attr(x, "rank")
-  flat <- 1 / (attr(x, "members") + 1)
-  across <- min(3L, length(ranks))
-  old <- reach.viz::flood_par(mfrow = c(ceiling(length(ranks) / across), across))
+  ranks <- .rank_shares(x)
+  shares <- ranks$shares
+  across <- min(3L, length(shares))
+  old <- reach.viz::flood_par(mfrow = c(ceiling(length(shares) / across), across))
   on.exit(graphics::par(old), add = TRUE)
-  shares <- lapply(ranks, function(r) r / sum(r))
-  top <- 1.05 * max(unlist(shares), flat)
-  for (lead in names(ranks)) {
-    reach.viz::flood_bars(shares[[lead]], names.arg = seq_along(shares[[lead]]), space = 0.15,
+  top <- 1.05 * max(unlist(shares), ranks$flat)
+  for (i in seq_along(shares)) {
+    reach.viz::flood_bars(shares[[i]], names.arg = seq_along(shares[[i]]), space = 0.15,
                           col = .colour("score"), ylim = c(0, top),
                           xlab = "Rank of the observed value", ylab = "Share of forecasts",
-                          main = if (length(ranks) > 1L) paste("Lead", lead, "h") else
-                            "Rank histogram",
+                          main = ranks$titles[i],
                           sub = "Dashed: a reliable ensemble")
-    graphics::abline(h = flat, lty = 2, col = .colour("ideal"))
+    graphics::abline(h = ranks$flat, lty = 2, col = .colour("ideal"))
   }
 }
 
-.plot_reliability <- function(x) {
+# The share of forecasts at each rank for each lead, the share a reliable ensemble would give, and
+# each panel's title.
+.rank_shares <- function(x) {
+  ranks <- attr(x, "rank")
+  list(shares = lapply(ranks, function(r) r / sum(r)), flat = 1 / (attr(x, "members") + 1),
+       titles = if (length(ranks) > 1L) paste("Lead", names(ranks), "h") else "Rank histogram")
+}
+
+# The first threshold's reliability table, and its name.
+.first_reliability <- function(x) {
   tables <- attr(x, "reliability")
   .check(length(tables) > 0, "A reliability diagram needs thresholds")
-  t <- tables[[1]]
+  list(table = tables[[1]], name = names(tables)[1])
+}
+
+.plot_reliability <- function(x) {
+  first <- .first_reliability(x)
+  t <- first$table
   old <- reach.viz::flood_par()
   on.exit(graphics::par(old), add = TRUE)
   reach.viz::flood_plot(t$probability, t$observed, type = "n", xlim = c(0, 1), ylim = c(0, 1),
                         xlab = "Forecast probability", ylab = "Observed frequency", grid = "xy",
-                        main = paste("Reliability:", names(tables)[1]),
+                        main = paste("Reliability:", first$name),
                         sub = "Dashed: a perfectly reliable forecast")
   graphics::segments(0, 0, 1, 1, lty = 2, col = .colour("ideal"))
   graphics::lines(t$probability, t$observed, lwd = 2, col = .colour("score"))
   graphics::points(t$probability, t$observed, pch = 16, col = .colour("score"))
+}
+
+# ---- The same charts in ggplot2 ----------------------------------------------------------------
+
+utils::globalVariables(c("rank", "share", "panel"))
+
+.gg_crps <- function(x) {
+  names <- c("CRPS", "RMSE of the ensemble mean", "Spread")
+  col <- .colour(c("score", "error", "spread"))
+  # The points repeat the lines, so they stay out of the legend: a label with a full stop does.
+  # One lead makes no line, and there the points carry the names.
+  one <- function(i, y) {
+    if (nrow(x) == 1L) {
+      return(reach.viz::flood_layer(x$lead_h, y, names[i], col[i], geom = "point", lwd = 4))
+    }
+    rbind(reach.viz::flood_layer(x$lead_h, y, names[i], col[i], lty = c(1, 2, 1)[i], lwd = 2),
+          reach.viz::flood_layer(x$lead_h, y, paste0(".", names[i]), col[i], geom = "point",
+                                 lwd = 4))
+  }
+  reach.viz::flood_ggplot(list(
+    series = rbind(one(1, x$crps), one(2, x$rmse), one(3, x$spread)), legend = names,
+    title = "Ensemble scores by lead time", xlab = "Lead time (h)", ylab = "Units of the flow"
+  ))
+}
+
+.gg_ranks <- function(x) {
+  s <- .rank_shares(x)
+  bars <- do.call(rbind, lapply(seq_along(s$shares), function(i) {
+    data.frame(rank = seq_along(s$shares[[i]]), share = s$shares[[i]], panel = s$titles[i])
+  }))
+  bars$panel <- factor(bars$panel, s$titles)
+  g <- ggplot2::ggplot(bars, ggplot2::aes(rank, share)) +
+    ggplot2::geom_col(fill = .colour("score"), width = 0.85) +
+    ggplot2::geom_hline(yintercept = s$flat, linetype = 2, colour = .colour("ideal")) +
+    ggplot2::scale_x_continuous(breaks = function(v) unique(round(pretty(v)))) +
+    ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0, 0.05))) +
+    ggplot2::labs(x = "Rank of the observed value", y = "Share of forecasts",
+                  title = "Rank histogram", subtitle = "Dashed: a reliable ensemble") +
+    reach.viz::theme_flood()
+  if (length(s$shares) == 1L) return(g)
+  g + ggplot2::facet_wrap(ggplot2::vars(panel), ncol = 3L)
+}
+
+.gg_reliability <- function(x) {
+  first <- .first_reliability(x)
+  t <- first$table
+  col <- .colour(c("ideal", "score"))
+  reach.viz::flood_ggplot(list(
+    series = rbind(
+      reach.viz::flood_layer(c(0, 1), c(0, 1), ".Ideal", col[1], lty = 2, lwd = 1),
+      reach.viz::flood_layer(t$probability, t$observed, ".Line", col[2], lwd = 2),
+      reach.viz::flood_layer(t$probability, t$observed, ".Points", col[2], geom = "point",
+                             lwd = 4)
+    ),
+    xlim = c(0, 1), ylim = c(0, 1), xlab = "Forecast probability", ylab = "Observed frequency",
+    title = paste("Reliability:", first$name), subtitle = "Dashed: a perfectly reliable forecast"
+  ))
 }

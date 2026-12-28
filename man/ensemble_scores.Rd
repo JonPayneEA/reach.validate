@@ -3,6 +3,7 @@
 \name{ensemble_scores}
 \alias{ensemble_scores}
 \alias{plot.ensemble_scores}
+\alias{autoplot.ensemble_scores}
 \title{Scores of ensemble forecasts by lead time}
 \usage{
 ensemble_scores(
@@ -14,6 +15,8 @@ ensemble_scores(
 )
 
 \method{plot}{ensemble_scores}(x, type = c("crps", "rank", "reliability"), ...)
+
+\method{autoplot}{ensemble_scores}(object, type = c("crps", "rank", "reliability"), ...)
 }
 \arguments{
 \item{ensemble}{A matrix, one row per forecast and one column per member.}
@@ -26,7 +29,7 @@ ensemble_scores(
 
 \item{seed}{Random seed for breaking ties in the rank histogram.}
 
-\item{x}{An \code{ensemble_scores} result.}
+\item{x, object}{An \code{ensemble_scores} result, for \code{plot()} and \code{autoplot()}.}
 
 \item{type}{\code{"crps"} (CRPS, the mean's error and the spread against lead time), \code{"rank"}
 (rank histograms) or \code{"reliability"} (reliability diagram of the first threshold).}

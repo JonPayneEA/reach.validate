@@ -37,3 +37,25 @@ test_that("the plots leave the page's settings as they found them", {
   expect_silent(plot(one))
   expect_silent(plot(one, type = "rank"))
 })
+
+test_that("autoplot() draws the same three charts as plot()", {
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  set.seed(1)
+  truth <- stats::rgamma(80, 2)
+  ens <- truth * matrix(exp(stats::rnorm(800, 0, 0.3)), 80, 10)
+  s <- ensemble_scores(ens, truth, lead_h = rep(1:4, 20), thresholds = c(high = 2))
+  for (type in c("crps", "rank", "reliability")) {
+    g <- ggplot2::autoplot(s, type = type)
+    expect_s3_class(g, "ggplot")
+    expect_silent(ggplot2::ggplotGrob(g))
+  }
+  ranks <- ggplot2::autoplot(s, type = "rank")
+  # Four leads, each with the shares of 11 ranks, which add up to one.
+  expect_equal(as.numeric(tapply(ranks$data$share, ranks$data$panel, sum)), rep(1, 4))
+  expect_equal(nrow(ranks$data), 44L)
+  one <- ensemble_scores(ens, truth)
+  expect_silent(ggplot2::ggplotGrob(ggplot2::autoplot(one)))
+  expect_equal(nrow(ggplot2::ggplot_build(ggplot2::autoplot(one, type = "rank"))$layout$layout), 1L)
+  expect_error(ggplot2::autoplot(one, type = "reliability"), "needs thresholds")
+})

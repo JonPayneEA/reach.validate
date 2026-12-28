@@ -1,6 +1,6 @@
 Package: reach.validate
 Title: Validation of Hydrological Models Against Observations
-Version: 0.3.0
+Version: 0.4.0
 Authors@R: person("Forecasting and Warning Team",
     email = "forecasting@environment-agency.gov.uk",
     role = c("aut", "cre", "cph"))
@@ -16,6 +16,7 @@ RoxygenNote: 7.3.3
 Depends:
     R (>= 4.1.0)
 Imports:
+    ggplot2 (>= 4.0.0),
     graphics,
     reach.utils (>= 0.8.0),
     reach.viz (>= 0.3.0),
