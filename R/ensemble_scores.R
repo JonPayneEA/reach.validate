@@ -7,10 +7,11 @@
 # Author:       reach.hydro contributors
 # Created:      2026-11-18
 # Modified:     2026-12-27 - Moved from reach.hydro
+#               2026-12-28 - Plots drawn in the reach.viz style
 # Tier:         TBC
 # Inputs:       An ensemble (forecasts x members), the observed values, lead times, thresholds
 # Outputs:      An ensemble_scores result with a plot method
-# Dependencies: graphics, stats, reach.utils
+# Dependencies: graphics, stats, reach.utils, reach.viz
 # ============================================================ #
 
 #' Continuous ranked probability score of an ensemble
@@ -193,33 +194,41 @@ plot.ensemble_scores <- function(x, type = c("crps", "rank", "reliability"), ...
   invisible(x)
 }
 
-.score_colours <- c(forecast = "#0072B2", error = "#D55E00", reference = "#999999")
-
 # CRPS, the ensemble mean's RMSE and the spread against lead time.
 .plot_crps <- function(x) {
-  graphics::matplot(x$lead_h, cbind(x$crps, x$rmse, x$spread), type = "b", pch = 16,
-                    lty = c(1, 2, 1), col = .score_colours, xlab = "Lead time (h)",
-                    ylab = "Units of the flow", main = "Ensemble scores by lead time",
-                    ylim = c(0, max(x$crps, x$rmse, x$spread)))
-  graphics::legend("bottomright", c("CRPS", "RMSE of the ensemble mean", "Spread"),
-                   lty = c(1, 2, 1), pch = 16, col = .score_colours, bty = "n")
+  old <- reach.viz::flood_par()
+  on.exit(graphics::par(old), add = TRUE)
+  scores <- cbind(x$crps, x$rmse, x$spread)
+  col <- .colour(c("score", "error", "spread"))
+  lty <- c(1, 2, 1)
+  reach.viz::flood_plot(range(x$lead_h), c(0, max(scores)), type = "n",
+                        xlab = "Lead time (h)", ylab = "Units of the flow")
+  for (i in 1:3) {
+    graphics::lines(x$lead_h, scores[, i], col = col[i], lty = lty[i], lwd = 2)
+    graphics::points(x$lead_h, scores[, i], col = col[i], pch = 16)
+  }
+  reach.viz::flood_key(c("CRPS", "RMSE of the ensemble mean", "Spread"), col = col, lty = lty,
+                       pch = 16, main = "Ensemble scores by lead time")
 }
 
 # One panel for each lead: the share of forecasts at each rank, against the flat line of a
-# reliable ensemble.
+# reliable ensemble. The panels share one scale, so the leads can be compared.
 .plot_ranks <- function(x) {
   ranks <- attr(x, "rank")
   flat <- 1 / (attr(x, "members") + 1)
   across <- min(3L, length(ranks))
-  old <- graphics::par(mfrow = c(ceiling(length(ranks) / across), across))
+  old <- reach.viz::flood_par(mfrow = c(ceiling(length(ranks) / across), across))
   on.exit(graphics::par(old), add = TRUE)
+  shares <- lapply(ranks, function(r) r / sum(r))
+  top <- 1.05 * max(unlist(shares), flat)
   for (lead in names(ranks)) {
-    share <- ranks[[lead]] / sum(ranks[[lead]])
-    graphics::plot(seq_along(share), share, type = "h", lwd = 6, lend = 1,
-                   col = .score_colours[["forecast"]], ylim = c(0, max(share, flat)),
-                   xlab = "Rank of the observed value", ylab = "Share of forecasts",
-                   main = if (length(ranks) > 1L) paste("Lead", lead, "h") else "Rank histogram")
-    graphics::abline(h = flat, lty = 2, col = .score_colours[["reference"]])
+    reach.viz::flood_bars(shares[[lead]], names.arg = seq_along(shares[[lead]]), space = 0.15,
+                          col = .colour("score"), ylim = c(0, top),
+                          xlab = "Rank of the observed value", ylab = "Share of forecasts",
+                          main = if (length(ranks) > 1L) paste("Lead", lead, "h") else
+                            "Rank histogram",
+                          sub = "Dashed: a reliable ensemble")
+    graphics::abline(h = flat, lty = 2, col = .colour("ideal"))
   }
 }
 
@@ -227,9 +236,13 @@ plot.ensemble_scores <- function(x, type = c("crps", "rank", "reliability"), ...
   tables <- attr(x, "reliability")
   .check(length(tables) > 0, "A reliability diagram needs thresholds")
   t <- tables[[1]]
-  graphics::plot(t$probability, t$observed, type = "b", pch = 16, xlim = c(0, 1),
-                 ylim = c(0, 1), col = .score_colours[["forecast"]],
-                 xlab = "Forecast probability", ylab = "Observed frequency",
-                 main = paste("Reliability:", names(tables)[1]))
-  graphics::abline(0, 1, lty = 2, col = .score_colours[["reference"]])
+  old <- reach.viz::flood_par()
+  on.exit(graphics::par(old), add = TRUE)
+  reach.viz::flood_plot(t$probability, t$observed, type = "n", xlim = c(0, 1), ylim = c(0, 1),
+                        xlab = "Forecast probability", ylab = "Observed frequency", grid = "xy",
+                        main = paste("Reliability:", names(tables)[1]),
+                        sub = "Dashed: a perfectly reliable forecast")
+  graphics::segments(0, 0, 1, 1, lty = 2, col = .colour("ideal"))
+  graphics::lines(t$probability, t$observed, lwd = 2, col = .colour("score"))
+  graphics::points(t$probability, t$observed, pch = 16, col = .colour("score"))
 }

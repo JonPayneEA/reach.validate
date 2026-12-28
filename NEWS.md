@@ -1,3 +1,10 @@
+# reach.validate 0.3.0
+
+- The plots of `ensemble_scores()` are drawn in the `reach.viz` style, which is now needed. No
+  score changes.
+- Rank histograms for several lead times share one scale, so the leads can be compared.
+- `plot()` leaves the page's settings as it found them.
+
 # reach.validate 0.2.0
 
 - **`kge()` is now the 2009 form**, with the ratio of standard deviations, as `reach.hydro`

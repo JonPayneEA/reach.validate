@@ -13,7 +13,8 @@ Model validation only: comparing simulated and corrected flow with what was obse
 
 ## Dependencies
 
-The only reach package it may use is `reach.utils`. The rules are in `flode`, under
+The only reach packages it may use are `reach.utils` and `reach.viz`, for the chart style.
+`R/style.R` names the colours; no other file holds one. The rules are in `flode`, under
 `inst/architecture`, and every pull request is checked against them.
 
 ## Conventions
