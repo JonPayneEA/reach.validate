@@ -1,3 +1,8 @@
+# reach.validate 0.5.0
+
+- `compare_peaks()` sets each flood peak against the simulation: the error in the peak, in its time
+  and, if asked, in the volume about it.
+
 # reach.validate 0.4.0
 
 - `ensemble_scores()` results have an `autoplot()` method. It draws the same three charts as

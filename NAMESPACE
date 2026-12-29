@@ -3,6 +3,7 @@
 S3method(ggplot2::autoplot,ensemble_scores)
 S3method(plot,ensemble_scores)
 export(brier_score)
+export(compare_peaks)
 export(crps_ensemble)
 export(ensemble_scores)
 export(far)
