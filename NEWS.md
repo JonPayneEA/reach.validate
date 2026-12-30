@@ -1,3 +1,11 @@
+# reach.validate 0.6.0
+
+- `grade_peaks()` grades each flood peak from `compare_peaks()` against the team's performance
+  standards, Very High to Very Low, for its size, its time and its volume. `performance_summary()`
+  gives the share graded Moderate or better. Give periods to leave out with their reasons.
+- `performance_standards()` holds the limits. A project can agree its own, and the result says
+  which were changed.
+
 # reach.validate 0.5.0
 
 - `compare_peaks()` sets each flood peak against the simulation: the error in the peak, in its time
