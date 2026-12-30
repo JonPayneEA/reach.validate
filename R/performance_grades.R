@@ -105,7 +105,8 @@ as.data.frame.flode_performance_standards <- function(x, ...) x$limits
 #'   included) and `reason`.
 #' @return `peaks` with four columns more: `peak_grade`, `timing_grade` and `volume_grade`, ordered
 #'   factors from Very Low to Very High, and `excluded`, the reason a peak is not graded or `NA`.
-#' @seealso [performance_summary()] for the share that pass
+#' @seealso [performance_summary()] for the share that pass; [grade_crossings()] for
+#'   threshold crossings
 #' @export
 #' @examples
 #' time <- as.POSIXct("2020-01-01", tz = "UTC") + 3600 * 0:9
@@ -143,20 +144,30 @@ grade_peaks <- function(peaks, record, standards = performance_standards(), excl
 }
 
 # Why each time is left out: the reason of the first period it is in, or NA.
-.why_excluded <- function(time, periods) {
+.why_excluded <- function(time, periods, who = "grade_peaks") {
   why <- rep(NA_character_, length(time))
   if (is.null(periods)) return(why)
   .check(is.data.frame(periods) && all(c("from", "to", "reason") %in% names(periods)) &&
            inherits(periods$from, "POSIXct") && inherits(periods$to, "POSIXct") &&
            !anyNA(periods$from) && !anyNA(periods$to) && all(periods$from <= periods$to) &&
            !anyNA(periods$reason) && all(nzchar(as.character(periods$reason))),
-         paste("grade_peaks: `exclude` needs from and to, POSIXct times in order, and a reason",
-               "for each period."))
+         paste0(who, ": `exclude` needs from and to, POSIXct times in order, and a reason for ",
+                "each period."))
   for (k in seq_len(nrow(periods))) {
     why[is.na(why) & time >= periods$from[k] & time <= periods$to[k]] <-
       as.character(periods$reason[k])
   }
   why
+}
+
+# How many of each grade, and whether enough are Moderate or better: one row.
+.grade_counts <- function(grade, standards) {
+  grade <- as.character(grade)
+  n <- vapply(.grade_names, function(g) sum(grade %in% g), integer(1L), USE.NAMES = FALSE)
+  share <- if (sum(n)) 100 * sum(n[1:3]) / sum(n) else NA_real_
+  data.frame(events = sum(n), very_high = n[1L], high = n[2L], moderate = n[3L], low = n[4L],
+             very_low = n[5L], moderate_or_better_pct = share,
+             meets = share >= standards$share_pct - 1e-9, not_graded = length(grade) - sum(n))
 }
 
 #' The share of flood peaks that meet the performance standards
@@ -187,12 +198,7 @@ performance_summary <- function(graded, standards = performance_standards()) {
   .check(inherits(standards, "flode_performance_standards"),
          "performance_summary: `standards` must come from performance_standards().")
   rows <- lapply(names(columns), function(measure) {
-    grade <- as.character(graded[[columns[[measure]]]])
-    n <- vapply(.grade_names, function(g) sum(grade %in% g), integer(1L), USE.NAMES = FALSE)
-    share <- if (sum(n)) 100 * sum(n[1:3]) / sum(n) else NA_real_
-    data.frame(measure = measure, events = sum(n), very_high = n[1L], high = n[2L],
-               moderate = n[3L], low = n[4L], very_low = n[5L], moderate_or_better_pct = share,
-               meets = share >= standards$share_pct - 1e-9, not_graded = length(grade) - sum(n))
+    cbind(data.frame(measure = measure), .grade_counts(graded[[columns[[measure]]]], standards))
   })
   out <- do.call(rbind, rows)
   out <- out[out$events > 0L, ]

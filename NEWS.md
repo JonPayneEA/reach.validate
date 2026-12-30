@@ -1,3 +1,10 @@
+# reach.validate 0.7.0
+
+- `compare_crossings()` sets each time the river rose to a threshold against the time the model did,
+  and finds the crossings missed and the false alarms. The times are found between readings.
+- `grade_crossings()` grades those times by the performance standards' limits for timing, and
+  `crossing_summary()` gives the share graded Moderate or better at each threshold.
+
 # reach.validate 0.6.0
 
 - `grade_peaks()` grades each flood peak from `compare_peaks()` against the team's performance

@@ -12,6 +12,7 @@ together.
 |---|---|
 | How close are the flood peaks, and how late? | `compare_peaks()` |
 | Do the peaks meet the performance standards? | `grade_peaks()`, `performance_summary()`, `performance_standards()` |
+| Does the model cross the thresholds when the river does? | `compare_crossings()`, `grade_crossings()`, `crossing_summary()` |
 | How close is the simulated flow? | `nse()`, `kge()`, `pbias()`, `gof_metrics()` |
 | How many alarms were false? | `far()` |
 | Is an ensemble accurate, honest and wide enough? | `ensemble_scores()`, `crps_ensemble()`, `brier_score()` |
