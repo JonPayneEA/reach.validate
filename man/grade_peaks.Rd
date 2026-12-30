@@ -44,5 +44,6 @@ sim <- c(1, 1, 2, 5, 9, 6, 4, 3, 2, 1)
 grade_peaks(compare_peaks(time, obs, sim, n = 1, window_h = 3), "flow")
 }
 \seealso{
-\code{\link[=performance_summary]{performance_summary()}} for the share that pass
+\code{\link[=performance_summary]{performance_summary()}} for the share that pass; \code{\link[=grade_crossings]{grade_crossings()}} for
+threshold crossings
 }
